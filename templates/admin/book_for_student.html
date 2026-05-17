@@ -1,0 +1,58 @@
+<!-- templates/admin/book_for_student.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Book Appointment for Student</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Student</label>
+                        <select name="student_id" class="form-select" required>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.get_full_name() }} ({{ student.student_number }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Counsellor</label>
+                        <select name="counsellor_id" class="form-select" required>
+                            {% for counsellor in counsellors %}
+                            <option value="{{ counsellor.id }}">{{ counsellor.get_full_name() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" name="date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Time</label>
+                            <input type="time" name="time" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Session Type</label>
+                        <select name="session_type" class="form-select" required>
+                            <option value="physical">In-Person</option>
+                            <option value="online">Online</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Book Appointment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

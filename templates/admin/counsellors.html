@@ -1,0 +1,51 @@
+<!-- templates/admin/counsellors.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Manage Counsellors</h2>
+        <a href="{{ url_for('admin.add_counsellor') }}" class="btn btn-primary">Add New Counsellor</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Employee #</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Specialization</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for counsellor in counsellors %}
+                    <tr>
+                        <td>{{ counsellor.employee_number }}</td>
+                        <td>{{ counsellor.get_full_name() }}</td>
+                        <td>{{ counsellor.email }}</td>
+                        <td>{{ counsellor.specialization or 'General' }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if counsellor.is_available else 'secondary' }}">
+                                {{ 'Available' if counsellor.is_available else 'Unavailable' }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.reset_password', user_id=counsellor.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-warning">Reset Password</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

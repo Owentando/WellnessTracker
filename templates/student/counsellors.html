@@ -1,0 +1,82 @@
+<!-- templates/student/counsellors.html - COMPLETE REPLACEMENT -->
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Available Counsellors</h2>
+        <p class="text-muted">Select a counsellor to book your session</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for counsellor in counsellors %}
+        {% set workload = counsellor.get_current_workload() %}
+        {% set is_full = workload >= counsellor.max_daily_appointments %}
+        {% set capacity_percent = (workload / counsellor.max_daily_appointments * 100)|int %}
+
+        {% if not is_full %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 {% if capacity_percent > 80 %}border-warning{% endif %}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ counsellor.get_full_name() }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ counsellor.specialization or 'General Counselling' }}</h6>
+
+                    <ul class="list-unstyled mt-3">
+                        <li><strong>Gender:</strong> {{ counsellor.gender|title if counsellor.gender else 'Not specified' }}</li>
+                        <li>
+                            <strong>Today's Availability:</strong>
+                            <div class="progress mt-1" style="height: 20px;">
+                                <div class="progress-bar {% if capacity_percent > 80 %}bg-warning{% else %}bg-success{% endif %}"
+                                     role="progressbar"
+                                     style="width: {{ capacity_percent }}%">
+                                    {{ workload }}/{{ counsellor.max_daily_appointments }}
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+
+                    {% if capacity_percent > 80 %}
+                    <div class="alert alert-warning py-1 small">Limited slots remaining today</div>
+                    {% endif %}
+
+                    <a href="{{ url_for('student.book_appointment', counsellor_id=counsellor.id) }}" class="btn btn-primary w-100">Book Session</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+    <div class="col">
+        <div class="alert alert-info">No counsellors available at the moment. Please check back later.</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if counsellors|selectattr('get_current_workload()')|select('ge', attribute='max_daily_appointments')|list|length > 0 %}
+<div class="row mt-4">
+    <div class="col">
+        <h4>Fully Booked Today</h4>
+        <p class="text-muted">These counsellors have reached their daily limit:</p>
+        <div class="row">
+            {% for counsellor in counsellors %}
+                {% set workload = counsellor.get_current_workload() %}
+                {% set is_full = workload >= counsellor.max_daily_appointments %}
+
+                {% if is_full %}
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="card-title mb-1">{{ counsellor.get_full_name() }}</h6>
+                            <span class="badge bg-danger">Fully Booked</span>
+                            <small class="d-block text-muted mt-1">Check back tomorrow</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

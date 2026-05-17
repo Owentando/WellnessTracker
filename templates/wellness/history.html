@@ -1,0 +1,131 @@
+<!-- templates/wellness/history.html -->
+{% extends "base.html" %}
+
+{% block title %}Wellness History - Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Your Wellness History</h2>
+        <a href="{{ url_for('wellness.log_wellness') }}" class="btn btn-primary">Log Today's Wellness</a>
+    </div>
+</div>
+
+{% if latest %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Latest Wellness Score</h5>
+                <h2>{{ latest.calculate_wellness_score() }}/100</h2>
+                <small>Logged {{ latest.log_date.strftime('%Y-%m-%d') }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>7-Day Average</h5>
+                <h2>{{ avg_score if avg_score else 'N/A' }}/100</h2>
+                <small>Based on last 7 days</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-{{ 'success' if latest.mood >= 4 else 'warning' if latest.mood >= 3 else 'danger' }} text-white">
+            <div class="card-body">
+                <h5>Current Mood</h5>
+                <h2>{{ latest.mood }}/5</h2>
+                <small>Today's rating</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Recent Logs</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Score</th>
+                        <th>Mood</th>
+                        <th>Stress</th>
+                        <th>Sleep</th>
+                        <th>Pressure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr class="{% if log.calculate_wellness_score() < 50 %}table-danger{% elif log.calculate_wellness_score() < 70 %}table-warning{% endif %}">
+                        <td>{{ log.log_date.strftime('%Y-%m-%d') }}</td>
+                        <td><strong>{{ log.calculate_wellness_score() }}</strong></td>
+                        <td>{{ log.mood }}/5</td>
+                        <td>{{ log.stress_level }}/5</td>
+                        <td>{{ log.sleep_hours }}h ({{ log.sleep_quality }}/5)</td>
+                        <td>{{ log.academic_pressure }}/5</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Wellness Trend (Last 7 Days)</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="wellnessChart" height="100"></canvas>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h5>No Wellness Logs Yet</h5>
+    <p>Start tracking your wellness by submitting your first daily check-in.</p>
+    <a href="{{ url_for('wellness.log_wellness') }}" class="btn btn-primary">Log Wellness</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+fetch('/wellness/api/trend?days=7')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('wellnessChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.dates,
+                datasets: [{
+                    label: 'Wellness Score',
+                    data: data.scores,
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }, {
+                    label: 'Mood',
+                    data: data.moods.map(m => m * 20), // Scale to 0-100
+                    borderColor: 'rgb(255, 99, 132)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

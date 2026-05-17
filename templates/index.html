@@ -1,0 +1,50 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 text-center">
+        <h1 class="display-4 mb-4">Student Mental Wellness Tracker</h1>
+        <p class="lead mb-4">A secure, POPIA-compliant platform for managing student mental health support services.</p>
+
+        {% if not current_user.is_authenticated %}
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4 gap-3">Login</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary btn-lg px-4">Register as Student</a>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            Welcome back, {{ current_user.get_full_name() }}!
+            <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'counsellor.dashboard' if current_user.role == 'counsellor' else 'admin.dashboard') }}" class="alert-link">Go to your dashboard</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">For Students</h5>
+                <p class="card-text">Book appointments, manage your counselling sessions, and access emergency support when you need it most.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">For Counsellors</h5>
+                <p class="card-text">Manage your schedule, track student progress, and coordinate care with a complete view of your appointments.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">For Administrators</h5>
+                <p class="card-text">Oversee operations, manage users, and ensure compliance while maintaining student privacy.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

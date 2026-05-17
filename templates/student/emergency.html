@@ -1,0 +1,42 @@
+<!-- templates/student/emergency.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">🚨 Emergency Support Request</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>If you are in immediate danger:</strong> Please call campus security (x911) or emergency services (10111) immediately.
+                </div>
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Please describe your situation</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="4" required
+                                  placeholder="Help us understand what you're experiencing so we can connect you with the right support..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">Request Emergency Session</button>
+                        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+
+                <hr>
+                <h6>Other Resources:</h6>
+                <ul>
+                    <li>Campus Crisis Line: 0800-XXX-XXXX (24/7)</li>
+                    <li>Suicide Crisis Line: 0800-567-567</li>
+                    <li>Campus Security: x911</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

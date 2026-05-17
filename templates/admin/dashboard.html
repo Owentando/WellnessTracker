@@ -1,0 +1,94 @@
+<!-- templates/admin/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Administrator Dashboard</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Total Students</h5>
+                <h2>{{ total_students }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Total Counsellors</h5>
+                <h2>{{ total_counsellors }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Today's Appointments</h5>
+                <h2>{{ total_appointments_today }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5>Quick Actions</h5>
+                <a href="{{ url_for('admin.add_counsellor') }}" class="btn btn-light btn-sm w-100 mb-1">Add Counsellor</a>
+                <a href="{{ url_for('admin.book_for_student') }}" class="btn btn-light btn-sm w-100">Book Appointment</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Audit Logs</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in audit_logs %}
+                        <tr>
+                            <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ log.user.get_full_name() if log.user else 'System' }}</td>
+                            <td>{{ log.action }}</td>
+                            <td>{{ log.entity_type or '' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>System Status</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('admin.view_audit_logs') }}" class="list-group-item list-group-item-action">View All Audit Logs</a>
+                <a href="{{ url_for('admin.view_consent_logs') }}" class="list-group-item list-group-item-action">View Consent Logs</a>
+                <a href="{{ url_for('admin.manage_students') }}" class="list-group-item list-group-item-action">Manage Students</a>
+                <a href="{{ url_for('admin.manage_counsellors') }}" class="list-group-item list-group-item-action">Manage Counsellors</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

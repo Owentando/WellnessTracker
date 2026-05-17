@@ -1,0 +1,144 @@
+<!-- templates/student/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Welcome, {{ student.get_full_name() }}</h2>
+        {% if not student.has_consent() %}
+        <div class="alert alert-warning">
+            <strong>Limited Access:</strong> You have not provided POPIA consent.
+            <a href="{{ url_for('auth.consent') }}" class="alert-link">Provide consent</a> to access all features.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Upcoming Appointments</h5>
+                <a href="{{ url_for('student.list_counsellors') }}" class="btn btn-primary btn-sm">Book New Session</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                <div class="list-group">
+                    {% for appt in upcoming_appointments %}
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                {% if appt.is_emergency %}
+                                <span class="badge bg-danger">EMERGENCY</span>
+                                {% endif %}
+                                {{ appt.scheduled_time.strftime('%A, %B %d, %Y at %H:%M') }}
+                            </h6>
+                            <small class="text-muted">{{ appt.session_type|title }}</small>
+                        </div>
+                        <p class="mb-1">With: {{ appt.counsellor.get_full_name() }}</p>
+                        {% if appt.session_type == 'physical' %}
+                        <small class="text-muted">Location: {{ appt.location }}</small>
+                        {% else %}
+                        <small class="text-muted"><a href="{{ appt.online_link }}" target="_blank">Join Teams Meeting</a></small>
+                        {% endif %}
+
+                        {% if not appt.is_emergency %}
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-outline-danger" onclick="cancelAppointment({{ appt.id }})">Cancel</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No upcoming appointments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+<!-- Add this inside the row in templates/student/dashboard.html -->
+<div class="col-md-4">
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Daily Wellness</h5>
+        </div>
+        <div class="card-body">
+            {% if student.get_latest_wellness_log() %}
+                {% set latest = student.get_latest_wellness_log() %}
+                <h3>{{ latest.calculate_wellness_score() }}/100</h3>
+                <p class="text-muted">Last logged: {{ latest.log_date.strftime('%Y-%m-%d') }}</p>
+            {% else %}
+                <p class="text-muted">No wellness logs yet.</p>
+            {% endif %}
+            <a href="{{ url_for('wellness.log_wellness') }}" class="btn btn-success w-100">Log Wellness</a>
+            <a href="{{ url_for('wellness.view_history') }}" class="btn btn-outline-success w-100 mt-2">View History</a>
+        </div>
+    </div>
+</div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">My Counsellor</h5>
+            </div>
+            <div class="card-body">
+                {% if primary_counsellor %}
+                <h6>{{ primary_counsellor.get_full_name() }}</h6>
+                <p class="text-muted mb-2">{{ primary_counsellor.specialization or 'General Counselling' }}</p>
+                <form method="POST" action="{{ url_for('student.request_counsellor_change') }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="reason" value="Student requested change">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Request Change</button>
+                </form>
+                {% else %}
+                <p class="text-muted">No primary counsellor assigned.</p>
+                <a href="{{ url_for('student.list_counsellors') }}" class="btn btn-sm btn-primary">Book First Session</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h5 class="card-title">Need Immediate Help?</h5>
+                <p class="card-text">If you're experiencing a mental health crisis, request an emergency session now.</p>
+                <a href="{{ url_for('student.emergency_request') }}" class="btn btn-light btn-lg w-100">Emergency Support</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Appointment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="cancelForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason for cancellation (optional)</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3"></textarea>
+                    </div>
+                    <p class="text-muted small">Note: Appointments must be cancelled at least 24 hours in advance.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function cancelAppointment(appointmentId) {
+    document.getElementById('cancelForm').action = '/student/cancel/' + appointmentId;
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+</script>
+{% endblock %}

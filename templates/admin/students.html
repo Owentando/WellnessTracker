@@ -1,0 +1,48 @@
+<!-- templates/admin/students.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Manage Students</h2>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student Number</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Primary Counsellor</th>
+                        <th>Consent Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.student_number }}</td>
+                        <td>{{ student.get_full_name() }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.primary_counsellor.get_full_name() if student.primary_counsellor else 'Not assigned' }}</td>
+                        <td>
+                            {% if student.has_consent() %}
+                            <span class="badge bg-success">Consented</span>
+                            {% else %}
+                            <span class="badge bg-warning">No Consent</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.reset_password', user_id=student.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-warning">Reset Password</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

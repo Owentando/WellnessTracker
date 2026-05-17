@@ -1,0 +1,120 @@
+<!-- templates/counsellor/students.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container section-sm">
+    <!-- Header -->
+    <div class="row-between" style="margin-bottom: 32px;">
+        <h2 class="heading-lg">My Assigned Students</h2>
+    </div>
+
+    <div class="soft-card">
+        {% if students %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 2px solid var(--border-soft);">
+                        <th class="text-muted" style="padding: 16px 12px; font-weight: 700;">Student Number</th>
+                        <th class="text-muted" style="padding: 16px 12px; font-weight: 700;">Name</th>
+                        <th class="text-muted" style="padding: 16px 12px; font-weight: 700;">Email</th>
+                        <th class="text-muted" style="padding: 16px 12px; font-weight: 700;">Consent Status</th>
+                        <th class="text-muted" style="padding: 16px 12px; font-weight: 700;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr style="border-bottom: 1px solid var(--border-soft);">
+                        <td class="text-body" style="padding: 16px 12px;">{{ student.student_number }}</td>
+                        <td class="text-body" style="padding: 16px 12px;">{{ student.get_full_name() }}</td>
+                        <td class="text-body" style="padding: 16px 12px;">{{ student.email }}</td>
+                        <td style="padding: 16px 12px;">
+                            {% if student.has_consent() %}
+                            <span class="pill-btn" style="background: var(--brand-primary); color: white; padding: 4px 12px; font-size: 0.75rem;">Active</span>
+                            {% else %}
+                            <span class="pill-btn" style="background: var(--yellow); color: var(--text-main); padding: 4px 12px; font-size: 0.75rem;">No Consent</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 16px 12px;">
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <a href="{{ url_for('wellness.view_student_wellness', student_id=student.id) }}" class="pill-btn" style="text-decoration: none; background: var(--blue); color: var(--text-main); padding: 6px 14px; font-size: 0.85rem;">View Wellness</a>
+                                <button class="pill-btn" onclick="flagStudent({{ student.id }})" style="background: var(--yellow); color: var(--text-main); padding: 6px 14px; font-size: 0.85rem; border: none; cursor: pointer;">Flag Risk</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p class="text-muted">No students currently assigned.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Custom Modal -->
+<div id="flagModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;">
+    <div class="soft-card" style="max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+        <div style="background: linear-gradient(90deg, var(--yellow), #f5c77c); margin: -24px -24px 20px -24px; padding: 20px 24px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; display: flex; justify-content: space-between; align-items: center;">
+            <h5 class="heading-md" style="margin: 0;">Flag Student Risk</h5>
+            <button type="button" onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main);">×</button>
+        </div>
+        
+        <form method="POST" id="flagForm" action="{{ url_for('counsellor.flag_student', student_id=0) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="stack-lg">
+                <div class="input-group">
+                    <label class="text-muted" style="display: block; margin-bottom: 8px;">Risk Level</label>
+                    <select name="risk_level" class="select-field" required>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label class="text-muted" style="display: block; margin-bottom: 8px;">Reason</label>
+                    <textarea name="reason" class="textarea-field" rows="3" required></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+                    <button type="button" class="secondary-btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="primary-btn" style="background: linear-gradient(90deg, #e67e22, #f39c12);">Flag Student</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function flagStudent(studentId) {
+    document.getElementById('flagForm').action = '/counsellor/flag-student/' + studentId;
+    document.getElementById('flagModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    document.getElementById('flagModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking outside
+document.getElementById('flagModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

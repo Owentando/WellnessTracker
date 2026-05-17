@@ -1,0 +1,55 @@
+<!-- templates/auth/consent.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0">POPIA Consent Required</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>Protection of Personal Information Act (POPIA) Consent</h5>
+                    <p>Before we can provide mental wellness tracking services, we need your consent to process your personal information.</p>
+                </div>
+
+                <div class="consent-text border p-3 mb-3" style="max-height: 300px; overflow-y: auto;">
+                    <h6>1. Information We Collect</h6>
+                    <p>We collect your contact details, appointment history, and session preferences to provide counselling services.</p>
+
+                    <h6>2. How We Use Your Information</h6>
+                    <ul>
+                        <li>Schedule and manage appointments</li>
+                        <li>Maintain your counselling history</li>
+                        <li>Ensure continuity of care</li>
+                        <li>Generate anonymous statistical reports</li>
+                    </ul>
+
+                    <h6>3. Your Rights</h6>
+                    <p>You have the right to access, correct, or delete your personal information. You may withdraw consent at any time.</p>
+
+                    <h6>4. Data Security</h6>
+                    <p>Your data is encrypted and stored securely. Session notes and confidential mental health data are not accessible to administrators.</p>
+
+                    <h6>5. Limitations Without Consent</h6>
+                    <p>If you decline consent, you may still request manual counselling appointments, but automated tracking and history will not be available.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.consent') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="consent" value="accept" class="btn btn-success btn-lg">
+                            I Accept - Enable Full Services
+                        </button>
+                        <button type="submit" name="consent" value="decline" class="btn btn-outline-secondary">
+                            I Decline - Limited Services Only
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

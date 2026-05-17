@@ -1,0 +1,139 @@
+<!-- templates/counsellor/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Counsellor Dashboard - Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+    <!-- Header -->
+    <div class="row-between" style="margin-bottom: 32px;">
+        <h2 class="heading-lg">Welcome, Dr. {{ current_user.last_name }}</h2>
+        <button class="secondary-btn" onclick="toggleAvailability()" style="border-color: var(--brand-primary); color: var(--brand-primary-dark);">
+            Mark as {{ 'Unavailable' if current_user.is_available else 'Available' }}
+        </button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="progress-grid" style="margin-bottom: 32px;">
+        <!-- Workload Card -->
+        <div class="progress-card meditation">
+            <h4>Today's Workload</h4>
+            <div class="metric">{{ workload }}/{{ max_capacity }}</div>
+            <div class="metric-label">{{ workload }} appointments scheduled</div>
+            <div style="margin-top: 12px; background: rgba(255,255,255,0.3); border-radius: 999px; height: 8px; overflow: hidden;">
+                <div style="width: {{ capacity_percentage }}%; height: 100%; background: white; border-radius: 999px; {% if capacity_percentage > 80 %}background: var(--peach);{% elif capacity_percentage > 60 %}background: var(--yellow);{% endif %}"></div>
+            </div>
+        </div>
+
+        <!-- Risk Flags Card -->
+        <div class="progress-card streak">
+            <h4>Active Risk Flags</h4>
+            <div class="metric">{{ flagged_students|length }}</div>
+            <div class="metric-label">
+                <a href="{{ url_for('counsellor.assigned_students') }}" class="text-link" style="color: white; text-decoration: underline;">View flagged students</a>
+            </div>
+        </div>
+
+        <!-- Assigned Students Card -->
+        <div class="progress-card calm">
+            <h4>Assigned Students</h4>
+            <div class="metric">{{ current_user.assigned_students|length }}</div>
+            <div class="metric-label">
+                <a href="{{ url_for('counsellor.assigned_students') }}" class="text-link" style="color: white; text-decoration: underline;">View all</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Today's Schedule -->
+        <div class="soft-card">
+            <div style="border-bottom: 1px solid var(--border-soft); padding-bottom: 16px; margin-bottom: 20px;">
+                <h5 class="heading-md">Today's Schedule</h5>
+            </div>
+
+            {% if appointments %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 2px solid var(--border-soft);">
+                            <th class="text-muted" style="padding: 12px 8px; font-weight: 700;">Time</th>
+                            <th class="text-muted" style="padding: 12px 8px; font-weight: 700;">Student</th>
+                            <th class="text-muted" style="padding: 12px 8px; font-weight: 700;">Type</th>
+                            <th class="text-muted" style="padding: 12px 8px; font-weight: 700;">Status</th>
+                            <th class="text-muted" style="padding: 12px 8px; font-weight: 700;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr style="border-bottom: 1px solid var(--border-soft); {% if appt.is_emergency %}background: rgba(247, 209, 198, 0.3);{% endif %}">
+                            <td class="text-body" style="padding: 12px 8px;">{{ appt.scheduled_time.strftime('%H:%M') }}</td>
+                            <td class="text-body" style="padding: 12px 8px;">{{ appt.student.get_full_name() }}</td>
+                            <td class="text-body" style="padding: 12px 8px;">{{ appt.session_type|title }}</td>
+                            <td style="padding: 12px 8px;">
+                                {% if appt.is_emergency %}
+                                <span class="pill-btn" style="background: linear-gradient(90deg, #e74c3c, #c0392b); padding: 4px 12px; font-size: 0.75rem;">EMERGENCY</span>
+                                {% else %}
+                                <span class="pill-btn" style="background: var(--blue); color: var(--text-main); padding: 4px 12px; font-size: 0.75rem;">{{ appt.status|title }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px 8px;">
+                                {% if appt.status == 'scheduled' %}
+                                <a href="{{ url_for('counsellor.complete_session', appointment_id=appt.id) }}" class="pill-btn" style="text-decoration: none; padding: 6px 14px; font-size: 0.85rem;">Complete</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted" style="text-align: center; padding: 40px 0;">No appointments scheduled for today.</p>
+            {% endif %}
+        </div>
+
+        <!-- Flagged Students -->
+        <div class="soft-card">
+            <div style="border-bottom: 1px solid var(--border-soft); padding-bottom: 16px; margin-bottom: 20px; background: linear-gradient(90deg, var(--yellow), #f5c77c); margin: -24px -24px 20px -24px; padding: 16px 24px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+                <h5 class="heading-md" style="margin: 0;">Flagged Students</h5>
+            </div>
+
+            {% if flagged_students %}
+            <div class="stack-md">
+                {% for flag in flagged_students %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-soft);">
+                    <span class="text-body">{{ flag.student.get_full_name() }}</span>
+                    <span class="pill-btn" style="
+                        background: {% if flag.risk_level == 'critical' %}linear-gradient(90deg, #e74c3c, #c0392b){% elif flag.risk_level == 'high' %}var(--yellow){% else %}var(--blue){% endif %};
+                        color: {% if flag.risk_level == 'critical' %}white{% else %}var(--text-main){% endif %};
+                        padding: 4px 12px;
+                        font-size: 0.8rem;
+                    ">
+                        {{ flag.risk_level|title }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted" style="text-align: center; padding: 20px 0;">No active risk flags.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAvailability() {
+    fetch('/counsellor/api/toggle-availability', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        location.reload();
+    });
+}
+</script>
+{% endblock %}
